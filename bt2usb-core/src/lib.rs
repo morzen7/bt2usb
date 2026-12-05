@@ -5,3 +5,4 @@ pub mod hid_report_map;
 pub mod interp;
 pub mod mouse;
 pub mod protocol;
+pub mod three_finger_drag;

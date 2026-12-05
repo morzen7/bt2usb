@@ -11,6 +11,8 @@
 
 use crate::interp::{self, InterpolationCore};
 use crate::ptp::{self, PTP_REPORT_SIZE};
+use bt2usb_core::three_finger_drag::{self as tfd, Contact, Frame, ThreeFingerDrag};
+use core::sync::atomic::Ordering;
 
 /// Scan time increment per 4 ms tick (4000 µs / 100 µs units = 40).
 const SCAN_TIME_INCREMENT: u16 = 40;
@@ -35,6 +37,8 @@ pub struct PtpPassthrough {
     core: InterpolationCore,
     /// PTP scan time counter (100 µs units, wrapping 16-bit).
     scan_time: u16,
+    /// Synthetic three-finger drag (macOS-style) for Windows/Linux hosts.
+    drag: ThreeFingerDrag,
 }
 
 impl PtpPassthrough {
@@ -42,6 +46,7 @@ impl PtpPassthrough {
         Self {
             core: InterpolationCore::new(),
             scan_time: 0,
+            drag: ThreeFingerDrag::new(tfd::Config::mt2()),
         }
     }
 
@@ -70,8 +75,10 @@ impl PtpPassthrough {
         let out = self.core.tick()?;
 
         let n = out.n_fingers as usize;
-        let mut fingers = [(false, false, 0u8, 0u16, 0u16); interp::MAX_FINGERS];
-        let mut active_count: u8 = 0;
+        let mut frame = Frame {
+            button: out.button,
+            ..Frame::default()
+        };
 
         for i in 0..n.min(interp::MAX_FINGERS) {
             let state = out.states[i];
@@ -84,16 +91,35 @@ impl PtpPassthrough {
             if confidence {
                 let mt2_x = interp::from_fixed(out.x[i]);
                 let mt2_y = interp::from_fixed(out.y[i]);
-                fingers[active_count as usize] = (
+                frame.push(Contact {
                     confidence,
-                    tip_switch,
-                    out.ids[i],
-                    mt2_x_to_ptp(mt2_x),
-                    mt2_y_to_ptp(mt2_y),
-                );
-                active_count += 1;
+                    tip: tip_switch,
+                    id: out.ids[i],
+                    x: mt2_x_to_ptp(mt2_x),
+                    y: mt2_y_to_ptp(mt2_y),
+                });
             }
         }
+
+        let was_dragging = self.drag.is_dragging();
+        let enabled = crate::usb_hid::THREE_FINGER_DRAG.load(Ordering::Relaxed) != 0;
+        let frame = self.drag.process(&frame, enabled);
+        if was_dragging != self.drag.is_dragging() {
+            defmt::debug!(
+                "[ptp] three-finger drag {}",
+                if was_dragging { "end" } else { "start" }
+            );
+        }
+
+        let mut fingers = [(false, false, 0u8, 0u16, 0u16); interp::MAX_FINGERS];
+        for (slot, c) in fingers
+            .iter_mut()
+            .zip(frame.contacts.iter())
+            .take(frame.count as usize)
+        {
+            *slot = (c.confidence, c.tip, c.id, c.x, c.y);
+        }
+        let active_count = frame.count;
 
         self.scan_time = self.scan_time.wrapping_add(SCAN_TIME_INCREMENT);
 
@@ -103,7 +129,7 @@ impl PtpPassthrough {
             &fingers,
             active_count,
             self.scan_time,
-            out.button,
+            frame.button,
         );
         Some(report)
     }

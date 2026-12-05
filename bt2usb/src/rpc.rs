@@ -406,6 +406,7 @@ async fn dispatch_request(
             let threshold = crate::usb_hid::SCROLL_THRESHOLD.load(Relaxed);
             let max_detents = crate::usb_hid::MAX_DETENTS_PER_EMIT.load(Relaxed);
             let smoothing = crate::usb_hid::SCROLL_SMOOTHING.load(Relaxed);
+            let three_finger_drag = crate::usb_hid::THREE_FINGER_DRAG.load(Relaxed);
             protocol::encode_response_config(
                 cbor_buf,
                 scroll,
@@ -415,6 +416,7 @@ async fn dispatch_request(
                 threshold,
                 max_detents,
                 smoothing,
+                three_finger_drag,
             )
             .unwrap_or(0)
         }
@@ -449,6 +451,10 @@ async fn dispatch_request(
                 }
                 CONFIG_KEY_SCROLL_SMOOTHING => {
                     SCROLL_SMOOTHING.store(*value, Relaxed);
+                    true
+                }
+                CONFIG_KEY_THREE_FINGER_DRAG => {
+                    THREE_FINGER_DRAG.store(*value, Relaxed);
                     true
                 }
                 _ => false,

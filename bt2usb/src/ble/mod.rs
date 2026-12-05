@@ -216,6 +216,14 @@ pub async fn core0_ble_main(
         crate::usb_hid::SCROLL_THRESHOLD.store(threshold, Relaxed);
         crate::usb_hid::MAX_DETENTS_PER_EMIT.store(max_detents, Relaxed);
         crate::usb_hid::SCROLL_SMOOTHING.store(smoothing, Relaxed);
+        let three_finger_drag = preferences::load_u32_preference(
+            &mut flash,
+            preferences::PREF_KEY_THREE_FINGER_DRAG,
+            1,
+        )
+        .await;
+        crate::usb_hid::THREE_FINGER_DRAG.store(three_finger_drag, Relaxed);
+        info!("[core0] Three-finger drag: {}", three_finger_drag);
         info!(
             "[core0] Axis multipliers: scroll={}% pan={}% x={}% y={}%",
             scroll, pan, x, y

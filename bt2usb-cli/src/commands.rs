@@ -585,6 +585,7 @@ pub fn cmd_get_config(transport: &mut Transport) -> Result<()> {
             scroll_threshold,
             max_detents,
             scroll_smoothing,
+            three_finger_drag,
         } => {
             println!("Configuration:");
             println!("  scroll:        {}%", scroll_mult.to_string().bold());
@@ -599,6 +600,8 @@ pub fn cmd_get_config(transport: &mut Transport) -> Result<()> {
                 "linear"
             };
             println!("  smoothing:     {}", smoothing_label.bold());
+            let tfd_label = if three_finger_drag > 0 { "on" } else { "off" };
+            println!("  three_finger_drag: {}", tfd_label.bold());
         }
         Response::Error { code, message } => {
             eprintln!("{} (code {code}): {message}", "Error".red());
@@ -613,7 +616,7 @@ pub fn cmd_get_config(transport: &mut Transport) -> Result<()> {
 pub fn cmd_set_config(transport: &mut Transport, key_name: &str, value: u32) -> Result<()> {
     let key = config_key_from_name(key_name).ok_or_else(|| {
         anyhow::anyhow!(
-            "Unknown config key: {key_name}. Valid keys: scroll, pan, x, y, threshold, max_detents"
+            "Unknown config key: {key_name}. Valid keys: scroll, pan, x, y, threshold, max_detents, smoothing, three_finger_drag"
         )
     })?;
 

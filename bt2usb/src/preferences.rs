@@ -34,6 +34,8 @@ pub const PREF_KEY_MAX_DETENTS: u8 = 7;
 pub const PREF_KEY_FORCED_OS: u8 = 8;
 /// Scroll smoothing mode (0=linear, 1=smooth).
 pub const PREF_KEY_SCROLL_SMOOTHING: u8 = 9;
+/// Three-finger drag in PTP mode (0=off, 1=on).
+pub const PREF_KEY_THREE_FINGER_DRAG: u8 = 10;
 
 /// Active device preference - which device to auto-connect to
 #[derive(Clone, Debug)]

@@ -60,6 +60,24 @@ detected host OS, for reference:
 
 _\* Both Lightning and USB-C variants of the Magic Trackpad 2 are supported_
 
+### Three-finger drag (Magic Trackpad 2 on Windows & Linux)
+
+macOS has a built-in "three-finger drag" (System Settings → Accessibility →
+Pointer Control → Trackpad Options). In macOS mode the trackpad is passed
+through as-is, so that setting just works. Windows and Linux have no
+equivalent, so in PTP mode `bt2usb` synthesizes it in firmware: rest three
+fingers on the pad and move them to drag (windows, selections, files);
+lift them to drop. Three-finger taps and four-finger gestures are unaffected,
+but native Windows *three*-finger swipes are replaced by the drag — use
+four-finger swipes instead (same trade-off macOS makes).
+
+It is on by default and can be toggled (persisted to flash):
+
+```sh
+bt2usb-cli set-config three_finger_drag 0   # off
+bt2usb-cli set-config three_finger_drag 1   # on
+```
+
 I've tested a number of input devices successfully. The `Generic` (default)
 profile should be sufficient for most standard Bluetooth HID mice.
 

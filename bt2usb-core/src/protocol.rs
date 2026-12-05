@@ -485,7 +485,7 @@ pub fn encode_response_version(buf: &mut [u8], version: &str) -> EncResult {
 }
 
 /// Encode a config response with all configurable values.
-/// Format: [RESP_CONFIG, scroll_pct, pan_pct, x_pct, y_pct, scroll_threshold, max_detents, scroll_smoothing]
+/// Format: [RESP_CONFIG, scroll_pct, pan_pct, x_pct, y_pct, scroll_threshold, max_detents, scroll_smoothing, three_finger_drag]
 pub fn encode_response_config(
     buf: &mut [u8],
     scroll_mult: u32,
@@ -495,9 +495,10 @@ pub fn encode_response_config(
     scroll_threshold: u32,
     max_detents: u32,
     scroll_smoothing: u32,
+    three_finger_drag: u32,
 ) -> EncResult {
     cbor_encode(buf, |e| {
-        e.array(8)
+        e.array(9)
             .unwrap()
             .u8(RESP_CONFIG)
             .unwrap()
@@ -514,6 +515,8 @@ pub fn encode_response_config(
             .u32(max_detents)
             .unwrap()
             .u32(scroll_smoothing)
+            .unwrap()
+            .u32(three_finger_drag)
             .unwrap();
     })
 }

@@ -61,6 +61,11 @@ pub const CONFIG_KEY_Y_MULT: u8 = 3;
 pub const CONFIG_KEY_SCROLL_THRESHOLD: u8 = 4;
 pub const CONFIG_KEY_MAX_DETENTS: u8 = 5;
 pub const CONFIG_KEY_SCROLL_SMOOTHING: u8 = 6;
+pub const CONFIG_KEY_THREE_FINGER_DRAG: u8 = 7;
+
+/// macOS-style three-finger drag for the Magic Trackpad in PTP (Windows/Linux)
+/// mode (0=off, 1=on). On macOS the host's own setting applies instead.
+pub static THREE_FINGER_DRAG: AtomicU32 = AtomicU32::new(1);
 
 /// Scroll smoothing mode for low-res mice on macOS (0=linear, 1=smooth).
 /// Linear: fixed-rate drain, bypasses macOS acceleration.

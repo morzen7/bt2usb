@@ -180,7 +180,7 @@ enum Command {
 
     /// Set a configuration value
     SetConfig {
-        /// Config key: scroll, pan, x, y, threshold, max_detents
+        /// Config key: scroll, pan, x, y, threshold, max_detents, smoothing, three_finger_drag
         key: String,
 
         /// Value (percentage for multipliers, raw units for threshold/max_detents)
